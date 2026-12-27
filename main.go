@@ -13,11 +13,12 @@ import (
 
 // Result описывает итог одной проверки (похоже на dataclass в Python).
 type Result struct {
-	URL      string
-	Status   int
-	Duration time.Duration
-	CertDays int // -1, если сайт без TLS
-	Err      error
+	URL        string
+	Status     int
+	Duration   time.Duration
+	CertDays   int // -1, если сайт без TLS
+	CertExpiry time.Time
+	Err        error
 }
 
 func check(client *http.Client, url string) Result {
@@ -38,6 +39,7 @@ func check(client *http.Client, url string) Result {
 	if resp.TLS != nil {
 		cert := resp.TLS.PeerCertificates[0]
 		res.CertDays = int(time.Until(cert.NotAfter).Hours() / 24)
+		res.CertExpiry = cert.NotAfter
 	}
 	return res
 }
@@ -88,6 +90,8 @@ func normalize(url string) string {
 func main() {
 	path := flag.String("f", "", "файл со списком сайтов")
 	timeout := flag.Duration("timeout", 5*time.Second, "таймаут одной проверки")
+	listen := flag.String("listen", "", "адрес для /metrics, например :9900")
+	interval := flag.Duration("interval", 30*time.Second, "пауза между проверками")
 	flag.Parse()
 
 	urls := flag.Args()
@@ -107,7 +111,21 @@ func main() {
 		urls[i] = normalize(urls[i])
 	}
 
-	client := &http.Client{Timeout: *timeout}
+	// без повторного использования соединений каждый замер честный
+	client := &http.Client{
+		Timeout: *timeout,
+		Transport: &http.Transport{
+			Proxy:             http.ProxyFromEnvironment,
+			DisableKeepAlives: true,
+		},
+	}
+	if *listen != "" {
+		if err := serve(*listen, *interval, client, urls); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 
 	start := time.Now()
 	for _, res := range checkAll(client, urls) {
