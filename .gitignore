@@ -1,1 +1,7 @@
-sitewatch
+# бинарник и сборки
+/sitewatch
+/dist/
+
+# тесты и покрытие
+*.test
+*.out
