@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -35,6 +36,14 @@ func check(client *http.Client, url string) (Result, error) {
 	return res, nil
 }
 
+// normalize добавляет https://, если схема не указана.
+func normalize(url string) string {
+	if strings.HasPrefix(url, "http://") || strings.HasPrefix(url, "https://") {
+		return url
+	}
+	return "https://" + url
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		fmt.Fprintln(os.Stderr, "использование: sitewatch URL...")
@@ -43,7 +52,8 @@ func main() {
 
 	client := &http.Client{Timeout: 5 * time.Second}
 
-	for _, url := range os.Args[1:] {
+	for _, arg := range os.Args[1:] {
+		url := normalize(arg)
 		res, err := check(client, url)
 		if err != nil {
 			fmt.Printf("%s  ОШИБКА: %v\n", url, err)
