@@ -1,0 +1,37 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'sitewatch_up{url="https://down.example"}'
+        values: "0x10"
+      - series: 'sitewatch_cert_expiry_timestamp_seconds{url="https://soon.example"}'
+        values: "864000x10" # истекает через 10 дней
+      - series: 'sitewatch_cert_expiry_timestamp_seconds{url="https://fine.example"}'
+        values: "7776000x10" # истекает через 90 дней
+
+    alert_rule_test:
+      - eval_time: 1m # ещё не прошло for: 2m
+        alertname: SiteDown
+        exp_alerts: []
+
+      - eval_time: 5m
+        alertname: SiteDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              url: https://down.example
+            exp_annotations:
+              summary: "https://down.example не отвечает"
+
+      - eval_time: 5m
+        alertname: CertificateExpiresSoon
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              url: https://soon.example
+            exp_annotations:
+              summary: "https://soon.example: сертификат истекает меньше чем через 30 дней"

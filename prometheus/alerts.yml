@@ -1,0 +1,26 @@
+groups:
+  - name: sitewatch
+    rules:
+      - alert: SiteDown
+        expr: sitewatch_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.url }} не отвечает"
+
+      - alert: CertificateExpiresSoon
+        expr: sitewatch_cert_expiry_timestamp_seconds - time() < 30 * 86400
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.url }}: сертификат истекает меньше чем через 30 дней"
+
+      - alert: SitewatchDown
+        expr: up{job="sitewatch"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus не может опросить sitewatch"

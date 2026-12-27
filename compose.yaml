@@ -1,0 +1,16 @@
+services:
+  sitewatch:
+    image: ghcr.io/k0t1k228/sitewatch:0.1.1
+    volumes:
+      - ./sites.txt:/sites.txt:ro
+    ports:
+      - "127.0.0.1:9900:9900"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+    ports:
+      - "127.0.0.1:9095:9090"
+    restart: unless-stopped
