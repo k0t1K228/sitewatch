@@ -87,13 +87,20 @@ func normalize(url string) string {
 	return "https://" + url
 }
 
+// version подставляется при сборке через -ldflags.
+var version = "dev"
+
 func main() {
 	path := flag.String("f", "", "файл со списком сайтов")
 	timeout := flag.Duration("timeout", 5*time.Second, "таймаут одной проверки")
 	listen := flag.String("listen", "", "адрес для /metrics, например :9900")
 	interval := flag.Duration("interval", 30*time.Second, "пауза между проверками")
+	showVersion := flag.Bool("version", false, "показать версию")
 	flag.Parse()
-
+	if *showVersion {
+		fmt.Println("sitewatch", version)
+		return
+	}
 	urls := flag.Args()
 	if *path != "" {
 		sites, err := readSites(*path)

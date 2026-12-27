@@ -52,6 +52,16 @@ curl localhost:9900/metrics
 (sitewatch_cert_expiry_timestamp_seconds - time()) / 86400
 ```
 
+## Docker
+
+```bash
+docker run --rm -p 127.0.0.1:9900:9900 ghcr.io/k0t1k228/sitewatch:latest
+```
+
+Свой список сайтов: `-v "$PWD/sites.txt:/sites.txt:ro"`.
+
+Готовые бинарники лежат в [релизах](https://github.com/k0t1K228/sitewatch/releases). Релиз и образ создаются по тегу `vX.Y.Z`.
+
 ## Разработка
 
 ```bash
