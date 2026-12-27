@@ -1,0 +1,5 @@
+# сайты для проверки
+archlinux.org
+github.com
+go.dev
+http://example.com
